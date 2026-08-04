@@ -1,0 +1,30 @@
+XML/JSON CONVERTER - SIMPLE USAGE
+==================================
+
+SINGLE ENDPOINT: http://your-server:8080/api/convert
+
+METHOD: POST
+CONTENT-TYPE: text/plain
+BODY: Any XML or JSON
+
+EXAMPLE CALLS:
+--------------
+
+curl -X POST http://your-server:8080/api/convert \
+  -H "Content-Type: text/plain" \
+  -d '<customer><name>John</name></customer>'
+
+curl -X POST http://your-server:8080/api/convert \
+  -H "Content-Type: text/plain" \
+  -d '{"product":"Laptop","price":999}'
+
+
+FEATURES:
+---------
+✓ Automatically detects XML or JSON
+✓ Automatically detects ISO 20022 or generic format
+✓ Converts to opposite format
+✓ Returns "X-Conversion-Type" header (ISO-20022 or Generic)
+
+
+NO CONFIGURATION NEEDED - JUST SEND DATA!
