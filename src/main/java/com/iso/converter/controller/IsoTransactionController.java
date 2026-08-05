@@ -1,6 +1,6 @@
 package com.iso.converter.controller;
 
-import com.iso.converter.dto.IsoCreditTransferPayload;
+import com.iso.converter.dto.Iso20022Document;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import org.springframework.http.MediaType;
@@ -23,16 +23,17 @@ public class IsoTransactionController {
             consumes = MediaType.APPLICATION_XML_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    public ResponseEntity<?> convertIsoXmlToJson(@RequestBody String xml) {
+    public ResponseEntity<String> convertIsoXmlToJson(@RequestBody String xml) {
         try {
             if (xml == null || xml.trim().isEmpty()) {
                 return ResponseEntity.badRequest().body("{\"error\":\"Empty XML payload\"}");
             }
-            IsoCreditTransferPayload payload = xmlMapper.readValue(xml, IsoCreditTransferPayload.class);
-            return ResponseEntity.ok(payload);
+            Iso20022Document document = xmlMapper.readValue(xml, Iso20022Document.class);
+            String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document);
+            return ResponseEntity.ok(json);
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                    .body("{\"error\":\"Invalid ISO 20022 XML\",\"message\":\"" + e.getMessage() + "\"}");
+                    .body("{\"error\":\"Invalid ISO 20022 XML\",\"message\":\"" + e.getMessage().replace("\"", "'") + "\"}");
         }
     }
 
@@ -42,13 +43,14 @@ public class IsoTransactionController {
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_XML_VALUE
     )
-    public ResponseEntity<?> convertJsonToIsoXml(@RequestBody String json) {
+    public ResponseEntity<String> convertJsonToIsoXml(@RequestBody String json) {
         try {
             if (json == null || json.trim().isEmpty()) {
                 return ResponseEntity.badRequest().body("<error>Empty JSON payload</error>");
             }
-            IsoCreditTransferPayload payload = jsonMapper.readValue(json, IsoCreditTransferPayload.class);
-            return ResponseEntity.ok(payload);
+            Iso20022Document document = jsonMapper.readValue(json, Iso20022Document.class);
+            String xml = xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document);
+            return ResponseEntity.ok(xml);
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body("<error><message>Invalid ISO 20022 JSON</message><detail>" + e.getMessage() + "</detail></error>");
@@ -77,8 +79,8 @@ public class IsoTransactionController {
             if (firstChar == '<') {
                 // XML to JSON
                 try {
-                    IsoCreditTransferPayload payload = xmlMapper.readValue(trimmedPayload, IsoCreditTransferPayload.class);
-                    String jsonOutput = jsonMapper.writeValueAsString(payload);
+                    Iso20022Document document = xmlMapper.readValue(trimmedPayload, Iso20022Document.class);
+                    String jsonOutput = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document);
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_JSON)
                             .body(jsonOutput);
@@ -91,8 +93,8 @@ public class IsoTransactionController {
             } else if (firstChar == '{') {
                 // JSON to XML
                 try {
-                    IsoCreditTransferPayload payload = jsonMapper.readValue(trimmedPayload, IsoCreditTransferPayload.class);
-                    String xmlOutput = xmlMapper.writeValueAsString(payload);
+                    Iso20022Document document = jsonMapper.readValue(trimmedPayload, Iso20022Document.class);
+                    String xmlOutput = xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document);
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_XML)
                             .body(xmlOutput);

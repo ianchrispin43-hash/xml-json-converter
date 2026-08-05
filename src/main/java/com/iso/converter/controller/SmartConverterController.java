@@ -3,7 +3,7 @@ package com.iso.converter.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.iso.converter.dto.IsoCreditTransferPayload;
+import com.iso.converter.dto.Iso20022Document;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,23 +58,22 @@ public class SmartConverterController {
 
     private ResponseEntity<String> convertXmlToJson(String xml) {
         try {
-            // Try ISO 20022 first
-            if (xml.contains("FIToFICstmrCdtTrf")) {
+            // Try ISO 20022 first (detect by Document and FIToFICstmrCdtTrf elements)
+            if (xml.contains("<Document") && xml.contains("FIToFICstmrCdtTrf")) {
                 try {
-                    IsoCreditTransferPayload isoPayload = xmlMapper.readValue(xml, IsoCreditTransferPayload.class);
-                    String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(isoPayload);
+                    Iso20022Document isoDocument = xmlMapper.readValue(xml, Iso20022Document.class);
+                    String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(isoDocument);
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_JSON)
                             .header("X-Conversion-Type", "ISO-20022")
                             .body(json);
-                } catch (Exception e) {
-                    return ResponseEntity.badRequest()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body("{\"error\":\"Invalid ISO 20022 XML\",\"message\":\"" + e.getMessage().replace("\"", "'") + "\"}");
+                } catch (Exception isoException) {
+                    // ISO parsing failed, fall back to generic
+                    System.out.println("ISO parsing failed, falling back to generic: " + isoException.getMessage());
                 }
             }
             
-            // Generic conversion
+            // Generic conversion (fallback or non-ISO XML)
             try {
                 JsonNode jsonNode = xmlMapper.readTree(xml.getBytes());
                 String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonNode);
@@ -99,23 +98,22 @@ public class SmartConverterController {
         try {
             JsonNode jsonNode = jsonMapper.readTree(json);
             
-            // Check if ISO 20022
-            if (jsonNode.has("groupHeader") || jsonNode.has("creditTransferTransactionInformation")) {
+            // Check if ISO 20022 (has FiToFICustomerCreditTransfer or fiToFICustomerCreditTransfer field)
+            if (jsonNode.has("fiToFICustomerCreditTransfer") || jsonNode.has("FiToFICustomerCreditTransfer")) {
                 try {
-                    IsoCreditTransferPayload isoPayload = jsonMapper.treeToValue(jsonNode, IsoCreditTransferPayload.class);
-                    String xml = xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(isoPayload);
+                    Iso20022Document isoDocument = jsonMapper.treeToValue(jsonNode, Iso20022Document.class);
+                    String xml = xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(isoDocument);
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_XML)
                             .header("X-Conversion-Type", "ISO-20022")
                             .body(xml);
-                } catch (Exception e) {
-                    return ResponseEntity.badRequest()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body("{\"error\":\"Invalid ISO 20022 JSON\",\"message\":\"" + e.getMessage().replace("\"", "'") + "\"}");
+                } catch (Exception isoException) {
+                    // ISO parsing failed, fall back to generic
+                    System.out.println("ISO JSON parsing failed, falling back to generic: " + isoException.getMessage());
                 }
             }
             
-            // Generic conversion
+            // Generic conversion (fallback or non-ISO JSON)
             try {
                 String xml = xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonNode);
                 return ResponseEntity.ok()

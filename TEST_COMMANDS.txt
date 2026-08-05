@@ -1,0 +1,127 @@
+========================================
+MANUAL TEST COMMANDS FOR SERVER
+========================================
+
+After uploading JAR and starting on server:
+1. Upload: pscp -P 2233 xml-json-converter-0.0.1-SNAPSHOT.jar ian@95.111.227.170:/tmp/converter-app/
+2. Upload test file: pscp -P 2233 test-iso.xml ian@95.111.227.170:/tmp/converter-app/
+3. SSH: ssh -p 2233 ian@95.111.227.170
+4. Start: cd /tmp/converter-app && java -jar xml-json-converter-0.0.1-SNAPSHOT.jar --server.port=8081
+
+Then in a NEW SSH session, run these tests:
+
+========================================
+TEST 1: Generic XML to JSON
+========================================
+curl -X POST http://localhost:8081/api/generic/xml-to-json \
+  -H "Content-Type: application/xml" \
+  -d '<root><name>John</name><age>30</age></root>'
+
+Expected: JSON output with name and age
+
+========================================
+TEST 2: Generic JSON to XML
+========================================
+curl -X POST http://localhost:8081/api/generic/json-to-xml \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John","age":30}'
+
+Expected: XML output with name and age
+
+========================================
+TEST 3: Generic Auto-convert (XML)
+========================================
+curl -X POST http://localhost:8081/api/generic/auto-convert \
+  -H "Content-Type: text/plain" \
+  -d '<person><name>Alice</name></person>'
+
+Expected: JSON output
+
+========================================
+TEST 4: Generic Auto-convert (JSON)
+========================================
+curl -X POST http://localhost:8081/api/generic/auto-convert \
+  -H "Content-Type: text/plain" \
+  -d '{"city":"New York"}'
+
+Expected: XML output
+
+========================================
+TEST 5: Smart Converter (XML to JSON)
+========================================
+curl -X POST http://localhost:8081/api/convert \
+  -H "Content-Type: text/plain" \
+  -d '<product><name>Laptop</name><price>999</price></product>'
+
+Expected: JSON output with X-Conversion-Type: Generic header
+
+========================================
+TEST 6: Smart Converter (JSON to XML)
+========================================
+curl -X POST http://localhost:8081/api/convert \
+  -H "Content-Type: text/plain" \
+  -d '{"product":"Phone","price":599}'
+
+Expected: XML output with X-Conversion-Type: Generic header
+
+========================================
+TEST 7: ISO XML to JSON (CRITICAL TEST)
+========================================
+curl -X POST http://localhost:8081/api/iso/xml-to-json \
+  -H "Content-Type: application/xml" \
+  --data @/tmp/converter-app/test-iso.xml
+
+Expected: JSON with fiToFICustomerCreditTransfer structure
+Should contain: MSG123456789, John Doe, Jane Smith, 1500.50 USD
+
+========================================
+TEST 8: ISO Auto-convert
+========================================
+curl -X POST http://localhost:8081/api/iso/auto-convert \
+  -H "Content-Type: text/plain" \
+  --data @/tmp/converter-app/test-iso.xml
+
+Expected: JSON output with ISO structure
+
+========================================
+TEST 9: Smart Converter with ISO (CRITICAL)
+========================================
+curl -X POST http://localhost:8081/api/convert \
+  -H "Content-Type: text/plain" \
+  --data @/tmp/converter-app/test-iso.xml
+
+Expected: JSON output with X-Conversion-Type: ISO-20022 header
+Should auto-detect it's ISO and convert properly
+
+========================================
+TEST 10: Error Handling - Empty payload
+========================================
+curl -X POST http://localhost:8081/api/convert \
+  -H "Content-Type: text/plain" \
+  -d ''
+
+Expected: Error message in JSON
+
+========================================
+TEST 11: Error Handling - Invalid XML
+========================================
+curl -X POST http://localhost:8081/api/generic/xml-to-json \
+  -H "Content-Type: application/xml" \
+  -d '<broken><xml'
+
+Expected: Error message about invalid XML
+
+========================================
+SUCCESS CRITERIA:
+========================================
+✅ Tests 1-6: Generic conversions work
+✅ Test 7: ISO converter properly parses real ISO 20022 message
+✅ Test 9: Smart converter detects ISO and returns ISO-20022 header
+✅ Tests 10-11: Errors return proper JSON error messages
+
+========================================
+TO TEST FROM WINDOWS (EXTERNAL):
+========================================
+Replace localhost:8081 with 95.111.227.170:8081 in all commands
+Example:
+curl -X POST http://95.111.227.170:8081/api/convert -H "Content-Type: text/plain" -d '{"test":"data"}'

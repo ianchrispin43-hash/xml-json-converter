@@ -3,6 +3,7 @@ package com.iso.converter.dto;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -285,16 +286,16 @@ public class IsoCreditTransferPayload {
         @JacksonXmlProperty(isAttribute = true, localName = "Ccy")
         private String currency;
 
-        @JacksonXmlProperty(localName = "")
-        private BigDecimal value;
+        @JacksonXmlText
+        private String value;
 
         public InstructedAmount() {}
 
         public String getCurrency() { return currency; }
         public void setCurrency(String currency) { this.currency = currency; }
 
-        public BigDecimal getValue() { return value; }
-        public void setValue(BigDecimal value) { this.value = value; }
+        public String getValue() { return value; }
+        public void setValue(String value) { this.value = value; }
     }
 
 

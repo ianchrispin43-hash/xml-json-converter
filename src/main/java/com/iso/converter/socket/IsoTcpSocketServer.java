@@ -2,7 +2,7 @@ package com.iso.converter.socket;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.iso.converter.dto.IsoCreditTransferPayload;
+import com.iso.converter.dto.Iso20022Document;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
@@ -58,10 +58,10 @@ public class IsoTcpSocketServer {
 
             try {
                 // Deserialize ISO XML to DTO
-                IsoCreditTransferPayload payload = xmlMapper.readValue(incomingXml, IsoCreditTransferPayload.class);
+                Iso20022Document document = xmlMapper.readValue(incomingXml, Iso20022Document.class);
 
                 // Serialize DTO to JSON response
-                String jsonResponse = jsonMapper.writeValueAsString(payload);
+                String jsonResponse = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document);
 
                 // Return JSON back to the socket client
                 writer.println(jsonResponse);

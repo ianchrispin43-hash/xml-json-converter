@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG123456789</MsgId>
+      <CreDtTm>2026-08-05T10:30:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR001</InstrId>
+        <EndToEndId>E2E123456</EndToEndId>
+        <TxId>TXN987654</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1500.50</IntrBkSttlmAmt>
+      <Dbtr>
+        <Nm>John Doe</Nm>
+        <PstlAdr>
+          <StrtNm>Main Street</StrtNm>
+          <BldgNb>123</BldgNb>
+          <TwnNm>New York</TwnNm>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>US64SVBKUS6S3300958879</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33XXX</BICFI>
+          <Nm>Chase Bank</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>Jane Smith</Nm>
+        <PstlAdr>
+          <StrtNm>Oak Avenue</StrtNm>
+          <BldgNb>456</BldgNb>
+          <TwnNm>Los Angeles</TwnNm>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>US89370400440532013000</IBAN>
+        </Id>
+      </CdtrAcct>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3NXXX</BICFI>
+          <Nm>Bank of America</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
